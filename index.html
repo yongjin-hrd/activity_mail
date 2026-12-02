@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사내메일 첨삭 실습</title>
+<style>
+/* 사내 그룹웨어 메일 클라이언트 느낌: 차분한 청회색 + 단일 포인트 블루. 모바일 한 컬럼. */
+:root{
+  --bg:#eef1f5; --card:#ffffff; --ink:#1c2430; --sub:#5b6676; --faint:#8a94a3;
+  --line:#dde2ea; --brand:#0f5fb8; --brand-ink:#ffffff; --brand-soft:#e6f0fb;
+  --ok:#1b7f4b; --ok-soft:#e5f5ec; --warn:#b25e00; --warn-soft:#fff2df;
+  --bar:#16324f; --bar-ink:#ffffff;
+  --font:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151c; --card:#18202a; --ink:#e8edf3; --sub:#a3adbb; --faint:#78828f;
+    --line:#2a3544; --brand:#5aa2f0; --brand-ink:#0b1622; --brand-soft:#1b2c42;
+    --ok:#52c488; --ok-soft:#17301f; --warn:#f0a850; --warn-soft:#33260f;
+    --bar:#0c1722; --bar-ink:#e8edf3; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151c; --card:#18202a; --ink:#e8edf3; --sub:#a3adbb; --faint:#78828f;
+  --line:#2a3544; --brand:#5aa2f0; --brand-ink:#0b1622; --brand-soft:#1b2c42;
+  --ok:#52c488; --ok-soft:#17301f; --warn:#f0a850; --warn-soft:#33260f;
+  --bar:#0c1722; --bar-ink:#e8edf3; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.screen{flex:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.bar{background:var(--bar);color:var(--bar-ink);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:5}
+.bar h1{font-size:16px;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{background:transparent;border:0;color:inherit;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px}
+.iconbtn:active{background:rgba(255,255,255,.14)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.2px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--brand);display:grid;place-items:center;font-style:normal;color:#fff;font-size:14px}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.pad{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+
+/* login */
+.login{justify-content:center;padding:28px 22px;gap:18px;background:linear-gradient(180deg,var(--bar) 0 38%,var(--bg) 38%)}
+.login .brand{color:var(--bar-ink);padding-top:20px}
+.login .brand .logo{font-size:22px}
+.login .brand p{margin:8px 0 0;color:#b9c7d8;font-size:14px}
+.login form{padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 24px rgba(10,30,60,.12)}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:600}
+.field .ro,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg);color:var(--ink);font-size:16px;font-family:inherit}
+.btn{border:0;border-radius:10px;padding:13px 16px;font-weight:700;background:var(--brand);color:var(--brand-ink);font-size:16px}
+.btn:active{filter:brightness(.92)}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line)}
+.btn.block{width:100%}
+.hint{font-size:12.5px;color:var(--sub);margin:0}
+
+/* inbox */
+.list{display:flex;flex-direction:column;background:var(--card);border-top:1px solid var(--line)}
+.row{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);border-left:0;border-right:0;border-top:0;text-align:left;width:100%;align-items:flex-start}
+.row:active{background:var(--brand-soft)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:800;flex:none}
+.row .m{flex:1;min-width:0}
+.row .t1{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.row .t1 b{color:var(--ink);font-weight:700}
+.row .t2{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t3{font-size:13px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row.unread .t2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-right:6px}
+.row:not(.unread) .t2{font-weight:600}
+.row.dim{filter:grayscale(1);opacity:.5;cursor:not-allowed;pointer-events:none;user-select:none}
+.row.dim:active{background:var(--card)}
+.row.dim .av{background:var(--line);color:var(--faint)}
+.row.active{border-left:4px solid var(--brand);background:var(--brand-soft);padding-left:12px}
+.tos{align-items:flex-start;padding-top:12px;padding-bottom:12px}
+.tos>label{padding-top:6px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.crow .tchip{display:inline-flex;align-items:center;cursor:pointer;width:auto;color:inherit;font-size:inherit}
+.tchip input{position:absolute;opacity:0;width:0;height:0}
+.tchip span{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;background:var(--bg);color:var(--sub)}
+.tchip span::before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid var(--faint);border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tchip input:checked+span{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.tchip input:checked+span::before{background:var(--brand);border-color:var(--brand);content:"✓";color:#fff;font-size:10px;line-height:11px;text-align:center}
+.tchip input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.paper .meta2{display:block;color:var(--sub);font-size:13px;margin-bottom:4px}
+.tabs{position:sticky;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);margin-top:auto}
+.tabs button{flex:1;border:0;background:transparent;padding:11px 0;color:var(--sub);font-size:13px;font-weight:600}
+.tabs button[aria-selected="true"]{color:var(--brand)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#d33a2c;color:#fff;font-size:11px;line-height:18px;margin-left:4px}
+.empty{padding:40px 20px;text-align:center;color:var(--faint)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(60px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:90%}
+
+/* read */
+.mailhead{background:var(--card);padding:16px;border-bottom:1px solid var(--line)}
+.mailhead h2{margin:0 0 10px;font-size:18px;line-height:1.35;text-wrap:balance}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;color:var(--sub)}
+.meta b{color:var(--ink);font-weight:600}
+.mailbody{padding:16px;display:flex;flex-direction:column;gap:14px}
+.mailbody p{margin:0}
+.note{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:10px;padding:12px 14px;font-size:14px}
+.note h3,.info h3{margin:0 0 6px;font-size:13px;color:var(--sub);letter-spacing:.2px}
+.note ul{margin:0;padding-left:18px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.info dl{margin:0;display:grid;grid-template-columns:86px 1fr;gap:6px 10px;font-size:14px}
+.info dt{color:var(--sub)}
+.info dd{margin:0;font-weight:600}
+.cta{padding:12px 16px calc(12px + env(safe-area-inset-bottom));position:sticky;bottom:0;background:linear-gradient(180deg,transparent,var(--bg) 30%)}
+
+/* compose */
+.compose{background:var(--card)}
+.crow{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);min-height:46px}
+.crow label{width:56px;color:var(--sub);font-size:13px;flex:none}
+.crow .pill{background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.crow input{flex:1;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:600;font-family:inherit;padding:6px 0;min-width:0}
+.crow input::placeholder{color:var(--faint);font-weight:400}
+.body{flex:1;display:flex;flex-direction:column}
+.body textarea{flex:1;min-height:46vh;border:0;background:transparent;color:var(--ink);font-size:16px;line-height:1.65;padding:14px 16px;resize:none;font-family:inherit;width:100%}
+.cfoot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));font-size:13px;color:var(--sub)}
+.cfoot .sp{flex:1}
+.sm{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600}
+.sendbtn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:0 14px;height:38px;font-weight:700;font-size:14px}
+.drawer{position:fixed;inset:0;background:rgba(10,20,35,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;border-radius:18px 18px 0 0;max-height:86vh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 10px;font-size:16px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px;font-size:14px}
+.chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--brand);flex:none}
+.chk small{display:block;color:var(--sub);font-size:12.5px}
+.sheet .acts{display:flex;gap:8px;margin-top:12px}
+.sheet .acts .btn{flex:1}
+.err{color:#c0392b;font-size:13px;margin:6px 0 0}
+
+/* result */
+.score{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--brand-soft)}
+.ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--brand);background:conic-gradient(var(--brand) calc(var(--p)*1%),color-mix(in srgb,var(--brand) 18%,transparent) 0);position:relative;flex:none}
+.ring::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--brand-soft)}
+.ring span{position:relative;z-index:1}
+.score p{margin:0;font-size:14px}
+.score b{font-size:16px}
+.ck{display:flex;gap:10px;padding:11px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.ck .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none;margin-top:1px}
+.ck.ok .ic{background:var(--ok-soft);color:var(--ok)}
+.ck.no .ic{background:var(--warn-soft);color:var(--warn)}
+.ck b{display:block;font-size:14px}
+.ck span{font-size:13px;color:var(--sub)}
+.ck.no{border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+.stack{display:flex;flex-direction:column;gap:8px}
+details.model{background:var(--card);border:1px solid var(--line);border-radius:10px}
+details.model summary{padding:12px 14px;font-weight:700;cursor:pointer}
+details.model .in{padding:0 14px 14px}
+.paper{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-size:14px;line-height:1.65;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.paper .subj{font-weight:700;margin-bottom:8px;display:block}
+.cmp{display:flex;flex-direction:column;gap:8px}
+.cmp h4{margin:0;font-size:12.5px;color:var(--sub)}
+.status{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.status button{border:0;background:none;color:var(--brand);font-weight:700;text-decoration:underline;padding:0}
+.final h2{margin:0 0 4px}
+.sum{display:flex;flex-direction:column;gap:8px}
+.sum .r{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}
+.sum .r b{font-size:16px;color:var(--brand)}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.five div{background:var(--brand-soft);color:var(--brand);border-radius:10px;padding:10px 2px;font-weight:700;font-size:13px}
+.five small{display:block;color:var(--sub);font-weight:500;font-size:11px;margin-top:2px}
+@media (prefers-reduced-motion:no-preference){.screen{animation:fade .18s ease-out}@keyframes fade{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+/* ===== 설정 ===== */
+// Apps Script 웹앱 URL을 넣으면 제출이 강사 시트로 모입니다. 비워 두면 연습 모드(제출 안 함)입니다.
+let ENDPOINT = "https://script.google.com/macros/s/AKfycbyXhUaSQBnXHj5U_zO30S0N7c9roUAC1HGvv13z7v9gjUZbvnII2Panx1ahwY4I5mlcYg/exec";
+try{ const q=new URLSearchParams(location.search).get("ep"); if(q) ENDPOINT=q; }catch(e){}
+
+const ME = {name:"인국공 사원", team:"운영지원팀", ext:"내선 1234", mail:"haneul.kim@example.com"};
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===== 점검 도우미 ===== */
+const LISTRE=/^(\d+[\.\)]|[①-⑩]|\(\d+\)|[-•·▪▶■□◆●○※✔*]|\[\d\])/;
+const LABELRE=/^[^:]{2,24}\s?:\s+\S/; // "항목 : 내용" 형식
+const FILLER=/(~~|[ㅎㅋㅠㅜ]{2,}|다름이 아니라|제가 생각했을|아 그리고|아 맞다|죄송한데|바쁘신데 죄송|혹시나)/;
+const ctx=(b)=>{const L=b.replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);return {L,list:L.filter(x=>LISTRE.test(x)||LABELRE.test(x)).length,flat:L.join(" "),tail:L.slice(-3).join(" "),tail4:L.slice(-4).join(" "),head:L.join(" ").slice(0,320)}};
+const DATE7=/(12\s?[\/\.\-]\s?0?7(?!\d)|12월\s?0?7\s?일|(?<!\d)7\s?일|월요일|\(월\))/; // 12/7, 12.07, 12월 7일, 7일, 월요일 등
+const TIME3=/(15\s?:\s?00|15\s?시|오후\s?0?3\s?시|오후\s?0?3\s?:\s?00|(?<!\d)0?3\s?시|(?<!\d)0?3\s?:\s?00\s?pm|(?<!\d)3\s?pm)/i; // 15:00, 15시, 오후 3시, 3시 등
+const cnt=(t,arr)=>arr.filter(r=>r.test(t)).length;
+
+/* ===== 라운드 정의 ===== */
+const ROUNDS=[
+{
+ id:1, kind:"새로 쓰기", short:"리마인드 메일", when:"15:20",
+ from:"박민수 대리", fromTeam:"운영지원팀", to:"", toLabel:"", cc:"박민수 대리",
+ inboxSubject:"[요청] 2027 사업계획 취합 리마인드 메일 보내주세요",
+ intro:"인국공 사원, 2027 사업계획 취합 건 리마인드 메일을 오늘 중으로 보내주세요. 다 읽을 시간 없는 사람도 있으니 메일은 핵심만 짧게 써주세요.",
+ draft:{subject:"",body:""},
+ model:{to:["D","E"],subject:"[회신요청] 사업계획서 제출 리마인드",body:
+"안녕하세요. 운영지원팀 인국공 사원입니다.\n앞서 요청드린 2027년 사업계획 취합과 관련하여, 아직 회신이 확인되지 않아 다시 한번 회신을 요청드립니다.\n\n제출 안내\n1. 제출 내용 : 2027년 팀별 사업계획서\n2. 제출 기한 : 12/7(월) 15:00까지\n3. 제출 방법 : 본 메일에 회신\n\n기한 내 제출이 어려우신 경우 미리 말씀해 주시면 감사하겠습니다.\n감사합니다.\n\n운영지원팀 인국공 사원 드림"},
+ checks:[
+  {k:"제목",t:(s)=>/[\[\(（【][^\]\)）】]+[\]\)）】]/.test(s)&&/사업계획/.test(s)&&/(요청|회신|제출|리마인드|안내)/.test(s)&&s.length>=10&&s.length<=58,ok:"괄호 말머리로 메일의 성격이 먼저 보이고, 건명과 요청도 한눈에 보여요.",no:"제목 앞에 [회신요청]처럼 괄호(대괄호·소괄호 등)로 말머리를 붙이고, 건명과 요청을 쓰세요. 예) [회신요청] 사업계획서 제출 리마인드"},
+  {k:"인사·소개",t:(s,b,c)=>{const h=c.L.slice(0,4).join(" ");return c.L.slice(0,3).some(x=>/안녕하세요/.test(x))&&/운영지원팀/.test(h)&&/국공/.test(h)},ok:"인사와 소속·이름이 첫 줄에 있어요.",no:"첫 두 줄에 인사와 '운영지원팀 인국공 사원입니다'를 넣어 주세요."},
+  {k:"수신 대상",t:(s,b,c)=>c.to.includes("D")&&c.to.includes("E")&&!c.to.some(x=>"ABC".includes(x)),ok:"아직 제출하지 않은 D팀·E팀에만 보냈어요.",no:null},
+  {k:"핵심 먼저",t:(s,b,c)=>/사업계획/.test(c.head)&&/(제출|회신)/.test(c.head)&&/(요청|부탁|바랍니다|드립니다)/.test(c.head),ok:"첫 문단에서 용건이 바로 나와요.",no:"용건이 뒤에 숨어 있어요. 인사 바로 다음 문장에 '무엇을 제출해 달라'를 먼저 쓰세요."},
+  {k:"기한",t:(s,b,c)=>DATE7.test(c.flat)&&TIME3.test(c.flat)&&/(까지|이내|전까지|마감)/.test(c.flat),ok:"날짜와 시각이 분명한 기한이 있어요.",no:"'12/7(월) 15:00까지'처럼 날짜, 요일, 시각을 모두 쓰세요. '이번 주 내'는 모호해요."},
+  {k:"번호 정리",t:(s,b,c)=>c.list>=2,ok:"제출 내용·기한이 번호나 항목으로 나뉘어 한눈에 보여요.",no:"제출 내용, 기한, 방법을 '1. 2. 3.' 또는 '항목 : 내용'으로 나눠 보세요."},
+  {k:"말투",t:(s,b,c)=>!/(왜 아직|빨리|당장|꼭 해|늦었|독촉|재촉|아직도)/.test(b)&&/(요청|부탁|감사|고맙|드립니다|이상입니다|드림)/.test(b),ok:"재촉하는 느낌 없이 정중하게 요청했어요.",no:"리마인드는 '독촉'이 아니라 '안내'예요. '왜 아직·빨리' 같은 표현은 빼고 '요청드립니다'로 써 보세요."},
+  {k:"맺음 인사",t:(s,b,c)=>/(감사|고맙|부탁드립니다|이상입니다|드림)/.test(c.tail4),ok:"맺음 인사로 마무리했어요.",no:"마지막에 '감사합니다' 같은 맺음 인사를 넣어 주세요. 이름 서명(드림)은 없어도 괜찮아요."}
+ ]
+}
+];
+
+const DECOYS=[
+ {from:"인사팀",sub:"[공지] 12월 복지포인트 사용 안내",pre:"올해 복지포인트 잔액은 12/20까지 사용하셔야 합니다.",when:"14:05"},
+ {from:"시설관리팀",sub:"[안내] 12/9 엘리베이터 정기점검 시간 안내",pre:"점검 시간 동안 3번 승강기 이용이 제한됩니다.",when:"11:30"},
+ {from:"총무팀",sub:"[회신 요청] 법인카드 사용 내역 확인",pre:"11월 사용 내역에 이상이 없는지 금요일까지 확인 바랍니다.",when:"10:12"},
+ {from:"교육팀",sub:"신입직원 입문교육 만족도 설문 안내",pre:"교육 종료 후 3분 정도 소요되는 설문에 참여해 주세요.",when:"어제"},
+ {from:"구내식당",sub:"이번 주 식단표",pre:"월요일 제육볶음, 화요일 닭곰탕, 수요일 비빔밥 …",when:"어제"}
+];
+/* ===== 상태 ===== */
+let S={cid:"",team:"",round:0,drafts:{},results:{},sent:[],opened:{}};
+function load(){try{localStorage.removeItem("mailpractice")}catch(e){} S.cid=Math.random().toString(36).slice(2,10)}
+function save(){}
+load();
+let view="login", tab="inbox", cur=0;
+const app=$("#app");
+
+function go(v,opt){ view=v; if(opt&&opt.tab)tab=opt.tab; if(opt&&opt.r!==undefined)cur=opt.r; render(); window.scrollTo(0,0); }
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ===== 화면 ===== */
+function render(){
+  if(view==="login") return renderLogin();
+  if(view==="inbox") return renderInbox();
+  if(view==="read") return renderRead();
+  if(view==="compose") return renderCompose();
+  if(view==="result") return renderResult();
+}
+function topbar(title,left,right){
+  return `<div class="bar">${left||""}<h1>${title}</h1>${right||""}</div>`;
+}
+function renderLogin(){
+  app.innerHTML=`<section class="screen login">
+   <div class="brand"><div class="logo"><i>S</i>SkyMail</div><p>사내 메일 쓰기 실습</p></div>
+   <form class="card" id="lf" autocomplete="off">
+     <div class="field"><label for="id">사번</label><div class="ro" id="id">31100 - ${ME.name}</div></div>
+     <div class="field"><label for="team">우리 조</label>
+      <select id="team"><option value="">선택하세요</option>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}조" ${S.team==="조"+n||S.team===n+"조"?"selected":""}>${n}조</option>`).join("")}</select></div>
+     <button class="btn block" type="button" id="open">메일함 열기</button><p class="err" id="lerr" hidden>우리 조를 먼저 선택해 주세요.</p>
+     <p class="hint">오늘은 신입 ${ME.name}이 되어 리마인드 메일 1통을 씁니다. 이름은 입력하지 않으며, 조와 메일 내용만 강사 화면에 모입니다.</p>
+   </form></section>`;
+  const enter=()=>{const t=$("#team").value;if(!t){$("#lerr").hidden=false;toast("조를 선택해 주세요");return}S.team=t;save();go("inbox")};
+  $("#lf").onsubmit=e=>{e.preventDefault();enter()};
+  $("#open").onclick=enter;
+  $("#team").onchange=()=>{$("#lerr").hidden=true};
+}
+function mailRow(R,i,unread){
+  return `<button class="row unread active" data-open="${i}"><div class="av">${esc(R.from[0])}</div><div class="m"><div class="t1"><b>${esc(R.from)}</b><span>${R.when}</span></div><div class="t2">${esc(R.inboxSubject)}</div><div class="t3">${esc(R.intro)}</div></div></button>`;
+}
+function decoyRow(d){
+  return `<div class="row dim" aria-disabled="true"><div class="av">${esc(d.from[0])}</div><div class="m"><div class="t1"><b>${esc(d.from)}</b><span>${d.when}</span></div><div class="t2">${esc(d.sub)}</div><div class="t3">${esc(d.pre)}</div></div></div>`;
+}
+function renderInbox(){
+  const done=!!S.results[1];
+  let list="";
+  if(tab==="inbox"){
+    list=`<div class="list">${done?"":mailRow(ROUNDS[0],0,true)}${DECOYS.map(decoyRow).join("")}${done?`<button class="row" data-res="0"><div class="av">${esc(ROUNDS[0].from[0])}</div><div class="m"><div class="t1"><b>${esc(ROUNDS[0].from)}</b><span>${ROUNDS[0].when}</span></div><div class="t2">${esc(ROUNDS[0].inboxSubject)}</div><div class="t3">내 결과 확인하기</div></div></button>`:""}</div>`;
+  }else{
+    const r=S.results[1];
+    list=r?`<div class="list"><button class="row" data-res="0"><div class="av">나</div><div class="m"><div class="t1"><b>${esc(teamsLabel(r.to))}</b><span>보냄</span></div><div class="t2">${esc(r.subject||"(제목 없음)")}</div><div class="t3">${esc(r.body)}</div></div></button></div>`:`<div class="empty">보낸 메일이 아직 없어요.</div>`;
+  }
+  const unreadN=done?0:1;
+  app.innerHTML=`<section class="screen">${topbar(tab==="inbox"?"받은편지함":"보낸편지함",`<div class="logo"><i>S</i></div>`,`<span class="chip">${esc(S.team)}</span>`)}
+   ${list}
+   <nav class="tabs"><button data-tab="inbox" aria-selected="${tab==="inbox"}">받은편지함${unreadN?`<span class="badge">${unreadN}</span>`:""}</button><button data-tab="sent" aria-selected="${tab==="sent"}">보낸편지함</button></nav></section>`;
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+  app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>go("read",{r:+b.dataset.open}));
+  app.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>go("result",{r:+b.dataset.res}));
+}
+function infoCard(R){return `<div class="info"><h3>메일 정보</h3><dl>${R.info.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>`}
+function renderRead(){
+  const R=ROUNDS[cur];
+  app.innerHTML=`<section class="screen">${topbar("받은 메일",`<button class="iconbtn" id="back" aria-label="뒤로">←</button>`,"")}
+   <div class="mailhead"><h2>${esc(R.inboxSubject)}</h2><div class="meta"><span>보낸 사람</span><b>${esc(R.from)} (${esc(R.fromTeam)})</b><span>받는 사람</span><b>${ME.name}</b><span>시간</span><b>오늘 ${R.when}</b></div></div>
+   <div class="mailbody"><p>${esc(R.intro)}</p></div>
+   <div class="cta"><button class="btn block" id="go">${R.draft.body?"초안 열어서 고쳐 쓰기":"답장 쓰기 시작"}</button></div></section>`;
+  $("#back").onclick=()=>go("inbox");
+  $("#go").onclick=()=>go("compose");
+}
+function renderCompose(){
+  const R=ROUNDS[cur], id=R.id;
+  const d=S.drafts[id]||{subject:R.draft.subject,body:R.draft.body,to:[]};d.to=d.to||[];
+  app.innerHTML=`<section class="screen compose">${topbar(R.kind==="새로 쓰기"?"새 메일 쓰기":"메일 고쳐 쓰기",`<button class="iconbtn" id="back" aria-label="뒤로 (자동 저장)">←</button>`,`<button class="sendbtn" id="send">보내기 ➤</button>`)}
+    <div class="crow tos"><label>받는 사람</label><div class="tchips" role="group" aria-label="받는 사람 선택">${["A","B","C","D","E"].map(t=>`<label class="tchip"><input type="checkbox" value="${t}" ${d.to.includes(t)?"checked":""}><span>${t}팀</span></label>`).join("")}</div></div>
+    ${R.cc?`<div class="crow"><label>참조</label><span class="pill">${esc(R.cc)}</span></div>`:""}
+    <div class="crow"><label for="subj">제목</label><input id="subj" placeholder="제목을 입력하세요" value="${esc(d.subject)}" autocomplete="off"></div>
+    <div class="body"><textarea id="txt" placeholder="본문을 입력하세요" aria-label="본문">${esc(d.body)}</textarea></div>
+    <div class="cfoot">${R.draft.body?`<button class="sm" id="reset">초안으로 되돌리기</button>`:""}<span class="sp"></span><span id="cnt"></span></div>
+   </section>`;
+  const subj=$("#subj"),txt=$("#txt"),cnt=$("#cnt");
+  const upd=()=>{S.drafts[id]={subject:subj.value,body:txt.value,to:[...document.querySelectorAll(".tchip input:checked")].map(i=>i.value)};save();cnt.textContent=txt.value.length+"자"};
+  subj.oninput=upd; txt.oninput=upd; document.querySelectorAll(".tchip input").forEach(i=>i.onchange=upd); upd();
+  $("#back").onclick=()=>go("read");
+  const rs=$("#reset"); if(rs) rs.onclick=()=>{subj.value=R.draft.subject;txt.value=R.draft.body;upd();toast("초안으로 되돌렸어요")};
+  $("#send").onclick=()=>{const d=S.drafts[R.id]||{subject:"",body:"",to:[]};if(!(d.to||[]).length){toast("받는 사람을 선택해 주세요");return}if(d.body.trim().length<20){toast("본문을 조금 더 작성해 주세요");return}doSend(R)};
+}
+function openRef(R){
+  const el=document.createElement("div");el.className="drawer";
+  el.innerHTML=`<div class="sheet" role="dialog" aria-label="과제"><h3>${esc(R.short)}</h3><p style="margin:0 0 10px;font-size:14px">${esc(R.task)}</p>${R.memo?`<div class="info" style="margin-bottom:10px"><h3>회의 현장 메모</h3><ul style="margin:0;padding-left:18px;font-size:14px">${R.memo.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${infoCard(R)}<div class="acts"><button class="btn block" id="x">닫기</button></div></div>`;
+  document.body.appendChild(el);
+  el.onclick=e=>{if(e.target===el)el.remove()};$("#x",el).onclick=()=>el.remove();
+}
+function toTip(to){
+  const miss=["D","E"].filter(x=>!to.includes(x)).map(x=>x+"팀");
+  const extra=["A","B","C"].filter(x=>to.includes(x)).map(x=>x+"팀");
+  let m="";
+  if(miss.length)m+=miss.join("·")+"이 빠졌어요. 아직 제출하지 않은 팀이 받는 사람이에요. ";
+  if(extra.length)m+="이미 제출한 "+extra.join("·")+"에도 보냈어요. 마친 팀에게는 불필요한 메일이니, 받는 사람은 필요한 곳에만 선택하세요.";
+  return m.trim();
+}
+const teamsLabel=(to)=>to&&to.length?to.map(x=>x+"팀").join(", "):"(받는 사람 없음)";
+function evaluate(R,subject,body,to){
+  const c=ctx(body);c.to=to||[];
+  const rows=R.checks.map(ck=>{const pass=!!ck.t(subject,body,c);return {k:ck.k,pass,ok:ck.ok,no:ck.no!==null?ck.no:toTip(c.to)}});
+  return {subject,body,to:c.to,rows,score:rows.filter(r=>r.pass).length,total:rows.length,ts:Date.now()};
+}
+function doSend(R){
+  const d=S.drafts[R.id]||{subject:"",body:"",to:[]};
+  const res=evaluate(R,d.subject.trim(),d.body.trim(),d.to);
+  res.sub=ENDPOINT?"pending":"local";
+  S.results[R.id]=res; S.round=Math.max(S.round,R.id); save();
+  submit(R,res);
+  const ov=document.createElement("div");ov.className="drawer";ov.style.alignItems="center";ov.innerHTML=`<div class="card pad" style="text-align:center;margin:0 24px;min-width:220px"><div style="font-size:30px">✉️</div><b>메일을 보내는 중…</b></div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{ov.remove();go("result",{r:R.id-1})},900);
+}
+async function submit(R,res){
+  if(!ENDPOINT){res.sub="local";return}
+  const checks={};res.rows.forEach(r=>checks[r.k]=r.pass);
+  const payload={cid:S.cid,team:S.team,round:R.id,to:(res.to||[]).join(","),subject:res.subject,body:res.body,checks,score:res.score,total:res.total};
+  try{
+    await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),keepalive:true});
+    res.sub="sent";
+  }catch(e){res.sub="fail"}
+  save(); const s=$("#substat"); if(s) s.outerHTML=subHTML(res);
+}
+function subHTML(res){
+  if(res.sub==="sent")return `<div class="status" id="substat">✓ 강사 화면에 전달됐어요 (이름 없이 조만 표시)</div>`;
+  if(res.sub==="fail")return `<div class="status" id="substat">⚠ 전달에 실패했어요. 내 결과는 그대로 볼 수 있어요. <button id="retry">다시 전달</button></div>`;
+  if(res.sub==="pending")return `<div class="status" id="substat">전달 중…</div>`;
+  return `<div class="status" id="substat">연습 모드: 강사 화면으로 전달되지 않아요</div>`;
+}
+function paper(subject,body,to){return `<div class="paper"><span class="meta2">받는 사람: ${esc(teamsLabel(to))}${ROUNDS[0].cc?` · 참조: ${esc(ROUNDS[0].cc)}`:""}</span><span class="subj">${esc(subject)}</span>${esc(body)}</div>`}
+function renderResult(){
+  const R=ROUNDS[cur], res=S.results[R.id];
+  if(!res){go("inbox");return}
+  const pct=Math.round(res.score/res.total*100);
+  const missed=res.rows.filter(r=>!r.pass);
+  const last=R.id===ROUNDS.length;
+  app.innerHTML=`<section class="screen">${topbar("받은 메일",`<button class="iconbtn" id="back" aria-label="뒤로">←</button>`,"")}
+   <div class="mailhead"><h2>RE: ${esc(res.subject||"(제목 없음)")}</h2><div class="meta"><span>보낸 사람</span><b>멘토 선배 (자동 점검)</b><span>받는 사람</span><b>${ME.name}</b></div></div>
+   <div class="mailbody">
+    <div class="score"><div class="ring" style="--p:${pct}"><span>${res.score}/${res.total}</span></div><p><b>${missed.length===0?"모든 항목 통과!":missed.length+"가지만 더 손보면 돼요"}</b><br>교재의 점검 기준으로 자동 확인한 결과예요. 글쓴 사람이 바뀌면 점수보다 '왜'가 중요해요.</p></div>
+    <div class="stack">${res.rows.map(r=>`<div class="ck ${r.pass?"ok":"no"}"><div class="ic">${r.pass?"✓":"!"}</div><div><b>${esc(r.k)}</b><span>${esc(r.pass?r.ok:r.no)}</span></div></div>`).join("")}</div>
+    <details class="model" open><summary>예시 답안과 내 메일 비교하기</summary><div class="in"><div class="cmp"><h4>내가 보낸 메일</h4>${paper(res.subject,res.body,res.to)}<h4>예시 답안 (정답은 아니에요)</h4>${paper(R.model.subject,R.model.body,R.model.to)}</div></div></details>
+    ${subHTML(res)}
+   </div>
+   <div style="height:calc(24px + env(safe-area-inset-bottom))"></div></section>`;
+  $("#back").onclick=()=>go("inbox");
+  const rt=$("#retry"); if(rt) rt.onclick=()=>{res.sub="pending";save();$("#substat").outerHTML=subHTML(res);submit(R,res)};
+}
+document.addEventListener("click",e=>{});
+render();
+</script>
+</body>
+</html>
