@@ -79,10 +79,20 @@ h2{font-size:16px;margin:0 0 10px}
 <header>
   <h1>리마인드 메일 작성 실습 · 강사 화면</h1>
     <span class="state" id="state"></span>
+  <button class="hbtn" id="rstbtn">초기화</button>
   <button class="hbtn" id="cfgbtn">연결 설정</button>
   <button class="hbtn" id="theme">밝게/어둡게</button>
 </header>
 <main>
+  <section class="panel" id="rstp" hidden>
+    <h2>제출 초기화</h2>
+    <p class="how" id="rsttxt" style="margin:0 0 12px"></p>
+    <div class="cfg" style="grid-template-columns:auto auto 1fr;gap:8px">
+      <button class="btn" id="rstgo" style="background:#c0392b;grid-column:auto">지금까지 제출 초기화</button>
+      <button class="btn" id="rstno" style="background:var(--soft,#e3e8ef);color:inherit;grid-column:auto">취소</button>
+    </div>
+  </section>
+
   <section class="panel" id="cfgp" hidden>
     <h2>연결 설정</h2>
     <div class="cfg">
@@ -126,6 +136,8 @@ let cfg={ep:"",key:""};
 try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem("dashcfg")||"{}"))}catch(e){}
 try{const q=new URLSearchParams(location.search);if(q.get("ep"))cfg.ep=q.get("ep");if(q.get("key"))cfg.key=q.get("key")}catch(e){}
 let round=1,rows=[],pick=null,mode="";
+let since=0;try{since=Number(localStorage.getItem("dashsince")||0)||0}catch(e){}
+function setSince(v){since=v;try{localStorage.setItem("dashsince",String(v))}catch(e){}}
 
 /* 데모 데이터: 연습용 */
 function demo(){
@@ -147,12 +159,12 @@ function demo(){
 }
 
 async function fetchRows(){
-  if(!cfg.ep){mode="demo";return demo()}
+  if(!cfg.ep){mode="demo";return demo().filter(r=>r.ts>=since)}
   mode="live";
   const u=cfg.ep+(cfg.ep.includes("?")?"&":"?")+"action=list&key="+encodeURIComponent(cfg.key||"");
   const res=await fetch(u);const j=await res.json();
   if(j.error)throw new Error(j.error);
-  return j.rows||[];
+  return (j.rows||[]).filter(r=>r.ts>=since);
 }
 function latest(list){const m=new Map();list.forEach(r=>{const k=r.cid+"|"+r.round;const o=m.get(k);if(!o||r.ts>=o.ts)m.set(k,r)});return [...m.values()]}
 
@@ -217,7 +229,22 @@ function openBig(r){
 function closeBig(){$("#ov").hidden=true}
 $("#ovx").onclick=closeBig;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBig()});
-$("#cfgbtn").onclick=()=>{const p=$("#cfgp");p.hidden=!p.hidden;$("#ep").value=cfg.ep;$("#key").value=cfg.key};
+$("#rstbtn").onclick=()=>{const p=$("#rstp");p.hidden=!p.hidden;$("#cfgp").hidden=true;
+  $("#rsttxt").textContent=cfg.ep?"지금 쌓인 제출을 모두 보관 시트로 옮기고 화면을 0부터 다시 시작합니다. 데이터는 지워지지 않고 구글 시트의 보관 탭에 남아요. (실습 시작 전, 테스트 제출을 치울 때 쓰세요)":"연습용 가상 데이터를 비웁니다. 새로고침하면 다시 나타나요."};
+$("#rstno").onclick=()=>{$("#rstp").hidden=true};
+$("#rstgo").onclick=async()=>{
+  const st=$("#state");$("#rstp").hidden=true;
+  if(!cfg.ep){setSince(Date.now()+1);await tick();return}
+  try{
+    const u=cfg.ep+(cfg.ep.includes("?")?"&":"?")+"action=reset&key="+encodeURIComponent(cfg.key||"");
+    const j=await (await fetch(u)).json();
+    if(j.error)throw new Error(j.error);
+    if(j.ok){setSince(0);await tick();st.textContent="초기화 완료 · "+j.archived+"건 보관";return}
+    // 서버(Code.gs)가 아직 초기화 기능이 없는 옛 버전: 이 브라우저에서만 지금 시각 이전 제출을 숨김
+    setSince(Date.now()+1);await tick();st.textContent="이 화면에서만 초기화됨 (Code.gs 새 버전 배포 필요)";
+  }catch(e){st.textContent="초기화 실패: "+e.message}
+};
+$("#cfgbtn").onclick=()=>{const p=$("#cfgp");p.hidden=!p.hidden;$("#rstp").hidden=true;$("#ep").value=cfg.ep;$("#key").value=cfg.key};
 $("#save").onclick=()=>{cfg.ep=$("#ep").value.trim();cfg.key=$("#key").value.trim();try{localStorage.setItem("dashcfg",JSON.stringify(cfg))}catch(e){}$("#cfgp").hidden=true;tick()};
 $("#theme").onclick=()=>{const d=document.documentElement;const dark=getComputedStyle(document.body).backgroundColor!=="rgb(238, 241, 245)";d.setAttribute("data-theme",dark?"light":"dark")};
 async function tick(){
