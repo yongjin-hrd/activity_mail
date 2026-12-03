@@ -171,7 +171,7 @@ details.model .in{padding:0 14px 14px}
 <script>
 /* ===== 설정 ===== */
 // Apps Script 웹앱 URL을 넣으면 제출이 강사 시트로 모입니다. 비워 두면 연습 모드(제출 안 함)입니다.
-let ENDPOINT = "https://script.google.com/macros/s/AKfycbyXhUaSQBnXHj5U_zO30S0N7c9roUAC1HGvv13z7v9gjUZbvnII2Panx1ahwY4I5mlcYg/exec";
+let ENDPOINT = "https://script.google.com/macros/s/AKfycbwnvmsA6OdUyOh77JCoatk2BRw_VRqyHIWnl7aXFNHKaf-iEQQh3CkJpF7dsBywyZD_PQ/exec";
 try{ const q=new URLSearchParams(location.search).get("ep"); if(q) ENDPOINT=q; }catch(e){}
 
 const ME = {name:"인국공 사원", team:"운영지원팀", ext:"내선 1234", mail:"haneul.kim@example.com"};
@@ -179,10 +179,10 @@ const $ = (s,r=document)=>r.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* ===== 점검 도우미 ===== */
-const LISTRE=/^(\d+[\.\)]|[①-⑩]|\(\d+\)|[-•·▪▶■□◆●○※✔*]|\[\d\])/;
-const LABELRE=/^[^:]{2,24}\s?:\s+\S/; // "항목 : 내용" 형식
+const LISTRE=/^(\d+\s?[\.\)\]]|[０-９]+\s?[\.\)]|[①-⑳]|\(\d+\)|\[\d+\]|[가-하][\.\)]|[-–—•·ㆍ∙◦▪▫▶▷►➢➤→■□◆◇●○◎※✔✓☑☞*＊ㅇㅁ])/;
+const LABELRE=/^[^:：]{2,24}\s?[:：]\s+\S|^[가-힣A-Za-z ]{2,24}[:：]\S/; // "항목 : 내용" 형식
 const FILLER=/(~~|[ㅎㅋㅠㅜ]{2,}|다름이 아니라|제가 생각했을|아 그리고|아 맞다|죄송한데|바쁘신데 죄송|혹시나)/;
-const ctx=(b)=>{const L=b.replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);return {L,list:L.filter(x=>LISTRE.test(x)||LABELRE.test(x)).length,flat:L.join(" "),tail:L.slice(-3).join(" "),tail4:L.slice(-4).join(" "),head:L.join(" ").slice(0,320)}};
+const ctx=(b)=>{const L=b.replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);return {L,list:Math.max(L.filter(x=>LISTRE.test(x)||LABELRE.test(x)).length,(L.join(" ").match(/(^|\s)[1-9][\.\)]\s/g)||[]).length),flat:L.join(" "),tail:L.slice(-3).join(" "),tail4:L.slice(-4).join(" "),head:L.join(" ").slice(0,320)}};
 const DATE7=/(12\s?[\/\.\-]\s?0?7(?!\d)|12월\s?0?7\s?일|(?<!\d)7\s?일|월요일|\(월\))/; // 12/7, 12.07, 12월 7일, 7일, 월요일 등
 const TIME3=/(15\s?:\s?00|15\s?시|오후\s?0?3\s?시|오후\s?0?3\s?:\s?00|(?<!\d)0?3\s?시|(?<!\d)0?3\s?:\s?00\s?pm|(?<!\d)3\s?pm)/i; // 15:00, 15시, 오후 3시, 3시 등
 const cnt=(t,arr)=>arr.filter(r=>r.test(t)).length;
@@ -203,7 +203,7 @@ const ROUNDS=[
   {k:"수신 대상",t:(s,b,c)=>c.to.includes("D")&&c.to.includes("E")&&!c.to.some(x=>"ABC".includes(x)),ok:"아직 제출하지 않은 D팀·E팀에만 보냈어요.",no:null},
   {k:"핵심 먼저",t:(s,b,c)=>/사업계획/.test(c.head)&&/(제출|회신)/.test(c.head)&&/(요청|부탁|바랍니다|드립니다)/.test(c.head),ok:"첫 문단에서 용건이 바로 나와요.",no:"용건이 뒤에 숨어 있어요. 인사 바로 다음 문장에 '무엇을 제출해 달라'를 먼저 쓰세요."},
   {k:"기한",t:(s,b,c)=>DATE7.test(c.flat)&&TIME3.test(c.flat)&&/(까지|이내|전까지|마감)/.test(c.flat),ok:"날짜와 시각이 분명한 기한이 있어요.",no:"'12/7(월) 15:00까지'처럼 날짜, 요일, 시각을 모두 쓰세요. '이번 주 내'는 모호해요."},
-  {k:"번호 정리",t:(s,b,c)=>c.list>=2,ok:"제출 내용·기한이 번호나 항목으로 나뉘어 한눈에 보여요.",no:"제출 내용, 기한, 방법을 '1. 2. 3.' 또는 '항목 : 내용'으로 나눠 보세요."},
+  {k:"번호 정리",t:(s,b,c)=>c.list>=2,ok:"제출 내용·기한이 번호나 항목으로 나뉘어 한눈에 보여요.",no:"제출 내용, 기한, 방법을 '1. 2. 3.', '- ' 같은 기호나 '항목 : 내용' 형식으로 나눠 보세요."},
   {k:"말투",t:(s,b,c)=>!/(왜 아직|빨리|당장|꼭 해|늦었|독촉|재촉|아직도)/.test(b)&&/(요청|부탁|감사|고맙|드립니다|이상입니다|드림)/.test(b),ok:"재촉하는 느낌 없이 정중하게 요청했어요.",no:"리마인드는 '독촉'이 아니라 '안내'예요. '왜 아직·빨리' 같은 표현은 빼고 '요청드립니다'로 써 보세요."},
   {k:"맺음 인사",t:(s,b,c)=>/(감사|고맙|부탁드립니다|이상입니다|드림)/.test(c.tail4),ok:"맺음 인사로 마무리했어요.",no:"마지막에 '감사합니다' 같은 맺음 인사를 넣어 주세요. 이름 서명(드림)은 없어도 괜찮아요."}
  ]
