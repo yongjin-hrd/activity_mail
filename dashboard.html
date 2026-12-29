@@ -3,28 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>리마인드 메일 실습 강사 화면</title>
+<title>HD현대 신입사원 · 리마인드 메일 강사 화면</title>
+<meta name="claude:search" content="신입사원 메일 실습의 제출 현황을 한눈에 보여 주는 강사용 대시보드입니다. 조별 제출 수, 받는 사람 선택 현황, 항목별 통과율, 익명 사례 카드를 보여 주고 연결 전에는 연습용 가상 데이터를 표시합니다. 흰 바탕에 남색 포인트를 쓰며 밝은 모드와 어두운 모드를 지원합니다.">
 <style>
 /* 강사용 화면: 빔프로젝터에 띄우는 운영 도구. 요약 먼저, 약한 항목을 붉은 계열로 강조. */
 :root{
-  --bg:#eef1f5; --card:#fff; --ink:#1c2430; --sub:#5b6676; --faint:#8a94a3; --line:#dde2ea;
-  --brand:#0f5fb8; --brand-soft:#e6f0fb; --bad:#c2410c; --bad-soft:#fff0e6; --good:#1b7f4b; --good-soft:#e5f5ec;
-  --font:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+  --bg:#F6F7F9; --card:#fff; --ink:#262626; --sub:#6B7280; --faint:#9AA1AD; --line:#DDE1E8;
+  --brand:#012F87; --brand-soft:#E9EEF8; --bad:#C2410C; --bad-soft:#FDEEE8; --good:#12843A; --good-soft:#E6F4EA;
+  --bar:#F2F2F2; --bar-ink:#262626; --soft:#E9ECF1;
+  --font:'HD현대체 Medium','HD현대체','Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#18202a;--ink:#e8edf3;--sub:#a3adbb;--faint:#78828f;--line:#2a3544;--brand:#5aa2f0;--brand-soft:#1b2c42;--bad:#f59a5b;--bad-soft:#33200f;--good:#52c488;--good-soft:#17301f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10151c;--card:#18202a;--ink:#e8edf3;--sub:#a3adbb;--faint:#78828f;--line:#2a3544;--brand:#5aa2f0;--brand-soft:#1b2c42;--bad:#f59a5b;--bad-soft:#33200f;--good:#52c488;--good-soft:#17301f;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0E131B;--card:#161C26;--ink:#E8ECF2;--sub:#A3ADBB;--faint:#7B8594;--line:#273040;--brand:#7FA3FF;--brand-soft:#1A2744;--bad:#F2A06B;--bad-soft:#33200F;--good:#4CC27D;--good-soft:#16301F;--bar:#121823;--bar-ink:#E8ECF2;--soft:#202938;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E131B;--card:#161C26;--ink:#E8ECF2;--sub:#A3ADBB;--faint:#7B8594;--line:#273040;--brand:#7FA3FF;--brand-soft:#1A2744;--bad:#F2A06B;--bad-soft:#33200F;--good:#4CC27D;--good-soft:#16301F;--bar:#121823;--bar-ink:#E8ECF2;--soft:#202938;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
 button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-header{background:#16324f;color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-header h1{font-size:18px;margin:0;flex:1;min-width:200px}
+header{background:var(--bar);color:var(--bar-ink);border-top:4px solid var(--brand);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+header h1{font-size:18px;margin:0;flex:1;min-width:200px;font-weight:600}
 .seg{display:flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
 .seg button{border:0;background:transparent;color:#cfe0f3;padding:7px 14px;border-radius:8px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed="true"]{background:#fff;color:#16324f}
-.hbtn{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
-.state{font-size:13px;color:#b9c7d8}
+.hbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+.state{font-size:13px;color:var(--sub)}
 main{max-width:1180px;margin:0 auto;padding:20px 24px 60px;display:flex;flex-direction:column;gap:20px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -34,7 +36,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 24px 60px;display:flex;flex-dir
 .tile.weak b{font-size:22px;color:var(--bad)}
 h2{font-size:16px;margin:0 0 10px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.teams{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.teams{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .team{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .team b{display:block;font-size:20px;color:var(--ink)}
 .team.full{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
@@ -51,7 +53,7 @@ h2{font-size:16px;margin:0 0 10px}
 .how{font-size:13px;color:var(--sub);margin:8px 0 0}
 .filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:14px}
-.pill[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pill[aria-pressed="true"]{background:var(--brand);color:var(--bg);border-color:var(--brand)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
 .ex:hover{border-color:var(--brand)}
@@ -71,14 +73,52 @@ h2{font-size:16px;margin:0 0 10px}
 .ov .tags .tag{font-size:16px;padding:3px 12px}
 .cfg{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;max-width:720px}
 .cfg input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
-.cfg .btn{grid-column:2;justify-self:start;border:0;background:var(--brand);color:#fff;font-weight:700;border-radius:8px;padding:9px 16px;cursor:pointer}
+.cfg .btn{grid-column:2;justify-self:start;border:0;background:var(--brand);color:var(--bg);font-weight:700;border-radius:8px;padding:9px 16px;cursor:pointer}
 @media (max-width:760px){.teams{grid-template-columns:repeat(4,1fr)}.bar{grid-template-columns:84px 1fr 48px}}
+
+/* ===== 교육담당자용 결과 리포트 (A4 1장, 항상 흰 바탕) ===== */
+#rpt{position:fixed;inset:0;z-index:50;background:#dfe3ea;overflow:auto;padding:14px 10px 40px;color:#262626}
+#rpt[hidden]{display:none}
+#rpt .tool{max-width:794px;margin:0 auto 10px;display:flex;gap:8px;justify-content:flex-end;align-items:center}
+#rpt .tool span{margin-right:auto;font-size:13px;color:#4b5563}
+#rpt .tool button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:9px 16px;cursor:pointer}
+#rpt .tool .go{background:#012F87;color:#fff}#rpt .tool .cl{background:#fff;color:#262626;border:1px solid #c9ced8}
+.sheet{width:794px;min-height:1000px;margin:0 auto;background:#fff;padding:30px 36px 24px;box-shadow:0 2px 14px rgba(0,0,0,.18);font-size:12px;line-height:1.5;word-break:keep-all;color:#262626}
+.sheet .hd{border-bottom:2px solid #012F87;padding:0 0 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sheet .hd small{color:#6B7280;font-size:11px}.sheet .hd h1{margin:2px 0 0;font-size:22px;color:#111;letter-spacing:-.3px}
+.sheet .hd .meta{text-align:right;color:#4b5563;font-size:11px;line-height:1.6}
+.sheet h3{margin:16px 0 6px;padding-bottom:3px;border-bottom:1px solid #ccc;font-size:13px;color:#111}
+.sheet .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.sheet .kpi{border:1px solid #ccc;padding:8px 12px}.sheet .kpi small{color:#6B7280;font-size:10.5px}.sheet .kpi b{display:block;font-size:22px;line-height:1.25}.sheet .kpi.hot b{color:#012F87}
+.sheet .ai{padding:9px 0 0;margin-top:10px;font-size:11.5px;color:#333}.sheet .ai b{color:#111}
+.sheet .two{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.sheet .row{display:grid;grid-template-columns:62px 1fr 34px;gap:6px;align-items:center;margin:3px 0;font-size:11.5px}
+.sheet .trk{height:11px;background:#EEF0F4;border-radius:6px;overflow:hidden}.sheet .fil{height:100%;background:#012F87;border-radius:6px}.sheet .fil.low{background:#9AA1AD}
+.sheet .row b{text-align:right;font-size:11px}
+.sheet .tip{border-bottom:1px solid #ddd;padding:5px 0;margin:0;font-size:11.5px}.sheet .tip b{color:#111}
+.sheet .tos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sheet .tos div{border:1px solid #ccc;padding:5px 10px;font-size:11px;color:#4b5563}.sheet .tos b{display:block;font-size:16px;color:#262626}
+.sheet .cases{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet .case{border:1px solid #ccc;padding:8px 11px;break-inside:avoid}
+.sheet .case .t{display:flex;justify-content:space-between;color:#6B7280;font-size:10.5px}.sheet .case .s{font-weight:700;margin:2px 0}
+.sheet .case .b{white-space:pre-line;font-size:11px;color:#374151;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.sheet .ft{margin-top:12px;padding-top:7px;border-top:1px solid #ccc;color:#6B7280;font-size:10px}
+.sheet .none{color:#6B7280;font-size:11.5px;padding:8px 0}
+@media print{
+  @page{size:A4;margin:9mm}
+  html,body{background:#fff!important}
+  body>*:not(#rpt){display:none!important}
+  #rpt{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}
+  #rpt .tool{display:none!important}
+  .sheet{box-shadow:none!important;margin:0!important;width:auto!important;min-height:0!important;padding:0!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>리마인드 메일 작성 실습 · 강사 화면</h1>
+  <h1>리마인드 메일 작성 실습 · <span id="who">강사 화면</span></h1>
     <span class="state" id="state"></span>
+  <button class="hbtn" id="rptbtn">결과 리포트</button>
   <button class="hbtn" id="rstbtn">초기화</button>
   <button class="hbtn" id="cfgbtn">연결 설정</button>
   <button class="hbtn" id="theme">밝게/어둡게</button>
@@ -97,10 +137,10 @@ h2{font-size:16px;margin:0 0 10px}
     <h2>연결 설정</h2>
     <div class="cfg">
       <label for="ep">웹앱 URL</label><input id="ep" placeholder="https://script.google.com/macros/s/…/exec">
-      <label for="key">관리 키</label><input id="key" placeholder="Code.gs의 ADMIN_KEY">
+      <label for="key">관리 키</label><input id="key" placeholder="강사 키 (링크에 들어 있어요)">
       <button class="btn" id="save">저장하고 불러오기</button>
     </div>
-    <p class="how">비워 두면 연습용 가상 데이터(43명)로 화면을 미리 볼 수 있어요. 이 설정은 이 브라우저에만 저장됩니다.</p>
+    <p class="how">비워 두면 연습용 가상 데이터로 화면을 미리 볼 수 있어요. 이 설정은 이 브라우저에만 저장됩니다.</p>
   </section>
 
   <div class="tiles">
@@ -127,24 +167,28 @@ h2{font-size:16px;margin:0 0 10px}
 </main>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true"><button class="x" id="ovx">닫기 (Esc)</button><div class="big" id="ovb"></div></div>
 
+<div id="rpt" hidden>
+  <div class="tool"><span>교육담당자 전달용 · A4 1장. [PDF로 저장]을 누른 뒤 인쇄 창에서 대상을 “PDF로 저장”으로 선택하세요.</span><button class="go" id="rptprint">PDF로 저장</button><button class="cl" id="rptclose">닫기</button></div>
+  <div class="sheet" id="sheet"></div>
+</div>
 <script>
-const LABELS={1:["제목","인사·소개","수신 대상","핵심 먼저","기한","번호 정리","말투","맺음 인사"]};
-const TOTAL=43;
+const BEST=6; // 모범 사례: 8항목 중 6개 이상 통과
+const LABELS={1:["제목","인사","수신 대상","핵심 먼저","기한","회신처","번호 정리","맺음 인사"]};
 const $=s=>document.querySelector(s);
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 let cfg={ep:"",key:""};
 try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem("dashcfg")||"{}"))}catch(e){}
 try{const q=new URLSearchParams(location.search);if(q.get("ep"))cfg.ep=q.get("ep");if(q.get("key"))cfg.key=q.get("key")}catch(e){}
-let round=1,rows=[],pick=null,mode="";
+let round=1,rows=[],pick=null,mode="",who="";
 let since=0;try{since=Number(localStorage.getItem("dashsince")||0)||0}catch(e){}
 function setSince(v){since=v;try{localStorage.setItem("dashsince",String(v))}catch(e){}}
 
 /* 데모 데이터: 연습용 */
 function demo(){
   const out=[];let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const weak={"제목":.5,"기한":.5,"번호 정리":.6,"핵심 먼저":.6,"인사·소개":.3};
-  const good="안녕하세요. 운영지원팀 인국공 사원입니다.\n앞서 요청드린 2027년 사업계획 취합과 관련하여, 아직 회신이 확인되지 않아 다시 한번 회신을 요청드립니다.\n\n제출 안내\n1. 제출 내용 : 2027년 팀별 사업계획서\n2. 제출 기한 : 12/7(월) 15:00까지\n3. 제출 방법 : 본 메일에 회신\n\n감사합니다.\n운영지원팀 인국공 사원 드림";
-  const mid="안녕하세요 인국공 사원입니다.\n사업계획 아직 안 주신 팀은 이번 주 안으로 부탁드립니다. 감사합니다.";
+  const weak={"제목":.5,"기한":.5,"번호 정리":.6,"핵심 먼저":.6,"인사":.3,"회신처":.5};
+  const good="안녕하세요. 운영지원팀 김현대 매니저입니다.\n앞서 요청드린 2027년 사업계획 취합과 관련하여, 아직 제출 전이신 것으로 확인되어 다시 한번 제출을 요청드립니다.\n\n제출 안내\n1. 제출 내용 : 2027년 팀별 사업계획서\n2. 제출 기한 : 1/13(수)까지\n3. 제출 방법 : 기존과 동일하게 박민수 책임 매니저에게 회신\n\n감사합니다.\n운영지원팀 인국공 사원 드림";
+  const mid="안녕하세요 김현대 매니저입니다.\n사업계획 아직 안 주신 팀은 이번 주 안으로 부탁드립니다. 감사합니다.";
   const rough="안녕하세요 ㅎㅎ 사업계획 왜 아직 안 보내셨나요 빨리 보내주세요 다들 기다리고 있어요 수고하세요";
   const subj=["[회신요청] 사업계획서 제출 리마인드","2027 사업계획 제출 요청","사업계획 관련","안녕하세요"];
   for(let i=0;i<31;i++){
@@ -152,8 +196,8 @@ function demo(){
     const to=r<.5?["D","E"]:r<.8?["A","B","C","D","E"]:r<.9?["D"]:["A","D","E"];
     const checks={};let sc=0;
     LABELS[1].forEach(l=>{let ok;if(l==="수신 대상")ok=to.length===2&&to.includes("D")&&to.includes("E");else{const p=1-(weak[l]===undefined?0.1:weak[l]);ok=rnd()<p}checks[l]=ok;if(ok)sc++});
-    const t=sc>=7?0:sc>=5?1:2;
-    out.push({cid:"d"+i,team:(1+i%8)+"조",round:1,to:to.join(","),subject:t===0?subj[0]:subj[1+Math.floor(rnd()*3)],body:t===0?good:t===1?mid:rough,checks,score:sc,total:8,ts:Date.now()-i*20000});
+    const t=sc>=8?0:sc>=5?1:2;
+    out.push({cid:"d"+i,team:(1+i%6)+"조",round:1,to:to.join(","),subject:t===0?subj[0]:subj[1+Math.floor(rnd()*3)],body:t===0?good:t===1?mid:rough,checks,score:sc,total:LABELS[1].length,ts:Date.now()-i*20000});
   }
   return out;
 }
@@ -164,6 +208,7 @@ async function fetchRows(){
   const u=cfg.ep+(cfg.ep.includes("?")?"&":"?")+"action=list&key="+encodeURIComponent(cfg.key||"");
   const res=await fetch(u);const j=await res.json();
   if(j.error)throw new Error(j.error);
+  who=j.instructor||"";
   return (j.rows||[]).filter(r=>r.ts>=since);
 }
 function latest(list){const m=new Map();list.forEach(r=>{const k=r.cid+"|"+r.round;const o=m.get(k);if(!o||r.ts>=o.ts)m.set(k,r)});return [...m.values()]}
@@ -186,7 +231,9 @@ function renderTos(rs){
 function render(){
   const {rs,per}=stats();
   $("#state").textContent=(mode==="demo"?"가상 데이터 · ":"실시간 · ")+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  $("#k-n").textContent=rs.length+" / "+TOTAL;
+  $("#k-n").textContent=rs.length+"명";
+  $("#who").textContent=mode==="demo"?"강사 화면 (가상 데이터)":(who?who+" 강사":"강사 화면");
+  document.title=(who?who+" 강사 · ":"")+"리마인드 메일 강사 화면";
   const avg=rs.length?rs.reduce((a,r)=>a+r.score,0)/rs.length:0;
   $("#k-avg").textContent=rs.length?avg.toFixed(1)+" / "+LABELS[round].length:"-";
   const sorted=[...per].sort((a,b)=>a.rate-b.rate);
@@ -194,7 +241,7 @@ function render(){
   $("#k-all").textContent=rs.filter(r=>r.score===r.total).length;
   renderTos(rs);
   const tw=$("#teams");tw.replaceChildren();
-  for(let t=1;t<=8;t++){const c=rs.filter(r=>r.team===t+"조").length;const d=h("div","team"+(c>=4?" full":c===0?" none":""));d.append(h("span","",t+"조"),h("b","",String(c)));tw.append(d)}
+  for(let t=1;t<=6;t++){const c=rs.filter(r=>r.team===t+"조").length;const d=h("div","team"+(c===0?" none":""));d.append(h("span","",t+"조"),h("b","",String(c)));tw.append(d)}
   const bw=$("#bars");bw.replaceChildren();
   if(!rs.length){bw.append(h("div","empty","아직 제출이 없어요."))}
   sorted.forEach((p,i)=>{
@@ -204,10 +251,10 @@ function render(){
     b.onclick=()=>{pick=pick===p.l?null:p.l;render()};bw.append(b);
   });
   const fl=$("#filter");fl.replaceChildren();
-  [["", "전체"],["__best","모범 사례"]].forEach(([k,t])=>{const b=h("button","pill",t);b.setAttribute("aria-pressed",String((pick||"")===k||(!pick&&k==="")));b.onclick=()=>{pick=k||null;render()};fl.append(b)});
+  [["", "전체"],["__best","모범 사례 ("+BEST+"개 이상 통과)"]].forEach(([k,t])=>{const b=h("button","pill",t);b.setAttribute("aria-pressed",String((pick||"")===k||(!pick&&k==="")));b.onclick=()=>{pick=k||null;render()};fl.append(b)});
   if(pick&&pick!=="__best"){const b=h("button","pill","놓친 항목: "+pick);b.setAttribute("aria-pressed","true");b.onclick=()=>{pick=null;render()};fl.append(b)}
   let ex=[...rs];
-  if(pick==="__best")ex=ex.filter(r=>r.score>=r.total-1).sort((a,b)=>b.score-a.score);
+  if(pick==="__best")ex=ex.filter(r=>r.score>=BEST).sort((a,b)=>b.score-a.score);
   else if(pick)ex=ex.filter(r=>r.checks&&r.checks[pick]===false);
   else ex.sort((a,b)=>a.score-b.score);
   const cw=$("#cards");cw.replaceChildren();
@@ -230,7 +277,7 @@ function closeBig(){$("#ov").hidden=true}
 $("#ovx").onclick=closeBig;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBig()});
 $("#rstbtn").onclick=()=>{const p=$("#rstp");p.hidden=!p.hidden;$("#cfgp").hidden=true;
-  $("#rsttxt").textContent=cfg.ep?"지금 쌓인 제출을 모두 보관 시트로 옮기고 화면을 0부터 다시 시작합니다. 데이터는 지워지지 않고 구글 시트의 보관 탭에 남아요. (실습 시작 전, 테스트 제출을 치울 때 쓰세요)":"연습용 가상 데이터를 비웁니다. 새로고침하면 다시 나타나요."};
+  $("#rsttxt").textContent=cfg.ep?"우리 반의 제출을 모두 보관 시트로 옮기고 화면을 0부터 다시 시작합니다. 데이터는 지워지지 않고 구글 시트의 보관 탭에 남아요. (실습 시작 전, 테스트 제출을 치울 때 쓰세요)":"연습용 가상 데이터를 비웁니다. 새로고침하면 다시 나타나요."};
 $("#rstno").onclick=()=>{$("#rstp").hidden=true};
 $("#rstgo").onclick=async()=>{
   const st=$("#state");$("#rstp").hidden=true;
@@ -250,7 +297,43 @@ $("#theme").onclick=()=>{const d=document.documentElement;const dark=getComputed
 async function tick(){
   try{rows=await fetchRows();render()}catch(e){$("#state").textContent="불러오기 실패: "+e.message}
 }
-tick();setInterval(tick,10000);
+
+/* ===== 결과 리포트 ===== */
+const TIPS={"제목":"말머리([요청]·[회신요청])로 메일의 성격을 먼저 알리기","인사":"'안녕하세요'로 시작해 정중하게 첫인사 건네기","수신 대상":"아직 제출하지 않은 팀(D·E팀)만 골라 보내기","핵심 먼저":"첫 문단에서 용건(제출 요청)을 바로 말하기","기한":"날짜와 '~까지'를 함께 적어 기한을 분명히 하기","회신처":"누구에게 회신할지 담당자를 명시하기","번호 정리":"번호·하이픈으로 항목을 나눠 한눈에 읽히게 하기","맺음 인사":"마지막에 소속·이름 서명(드림)으로 마무리하기"};
+function buildReport(){
+  const {rs,per}=stats(),T=LABELS[round].length,n=rs.length,pct=x=>Math.round(x*100);
+  const sorted=[...per].sort((a,b)=>a.rate-b.rate);
+  const avg=n?rs.reduce((a,r)=>a+r.score,0)/n:0;
+  const best=rs.filter(r=>r.score>=BEST).sort((a,b)=>b.score-a.score||a.ts-b.ts);
+  const teams=new Set(rs.map(r=>r.team)).size;
+  const L=rs.map(toList),exact=L.filter(t=>t.length===2&&t.includes("D")&&t.includes("E")).length;
+  const extra=L.filter(t=>t.some(x=>"ABC".includes(x))).length,miss=L.filter(t=>!t.includes("D")||!t.includes("E")).length;
+  const el=(tag,cls,txt)=>h(tag,cls,txt);
+  const S=$("#sheet");S.replaceChildren();
+  const date=new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric"});
+  const hd=el("div","hd");const l=el("div");l.append(el("small","","2027 HD현대 신입사원 입문과정 · 비즈니스 에티켓"),el("h1","","리마인드 메일 실습 결과 리포트"));
+  const m=el("div","meta");m.append(el("div","",date),el("div","",mode==="demo"?"가상 데이터":(who?who+" 강사 과정":"")));hd.append(l,m);S.append(hd);
+  const k=el("div","kpis");
+  [["참여 인원",n+"명",""],["평균 통과 항목",n?avg.toFixed(1)+" / "+T:"-",""],["모범 사례 ("+BEST+"개 이상 통과)",n?pct(best.length/n)+"% ("+best.length+"명)":"-","hot"],["8항목 모두 통과",rs.filter(r=>r.score===r.total).length+"명",""]].forEach(([a,b,c])=>{const d=el("div","kpi "+c);d.append(el("small","",a),el("b","",b));k.append(d)});S.append(k);
+  const ai=el("div","ai");ai.innerHTML="<b>실시간 자체 점검 실습</b> — 학습자가 상황(미제출 팀에 보낼 리마인드 메일)을 읽고 메일을 작성해 제출하면, <b>제목·인사·수신 대상·핵심 먼저·기한·회신처·번호 정리·맺음 인사</b> 8가지 기준으로 즉시 자체 점검 결과가 학습자에게 표시되고, 강사 화면에는 조별 현황과 항목별 통과율이 실시간으로 집계됩니다.";S.append(ai);
+  const two=el("div","two"),a=el("div"),b=el("div");
+  a.append(el("h3","","항목별 통과율"));
+  per.forEach(p=>{const r=el("div","row");const tr=el("div","trk"),f=el("div","fil"+(p.rate<.6?" low":""));f.style.width=pct(p.rate)+"%";tr.append(f);r.append(el("span","",p.l),tr,el("b","",pct(p.rate)+"%"));a.append(r)});
+  b.append(el("h3","","보완 포인트 TOP 3 (통과율 낮은 순)"));
+  if(n)sorted.slice(0,3).forEach((p,i)=>{const d=el("div","tip");d.innerHTML="<b></b> ";d.firstChild.textContent=(i+1)+". "+p.l+" ("+pct(p.rate)+"%)";d.append(document.createElement("br"),document.createTextNode(TIPS[p.l]||""));b.append(d)});
+  else b.append(el("div","none","제출 데이터가 없습니다."));
+  two.append(a,b);S.append(two);
+  S.append(el("h3","","수신 대상 선택 (정답: 미제출 팀 D·E만)"));
+  const tos=el("div","tos");[["D·E만 선택 (정답)",exact],["이미 제출한 A·B·C 포함",extra],["D 또는 E 누락",miss]].forEach(([t,c])=>{const d=el("div");d.append(document.createTextNode(t),el("b","",c+"명"));tos.append(d)});S.append(tos);
+  S.append(el("h3","","모범 사례 (무기명 · 조 번호만 표시)"));
+  if(!best.length)S.append(el("div","none","모범 사례 기준("+BEST+"개 이상 통과)에 해당하는 제출이 없습니다."));
+  else{const cs=el("div","cases");best.slice(0,4).forEach(r=>{const c=el("div","case"),t=el("div","t");t.append(el("span","",r.team+" · 받는 사람 "+(toList(r).map(x=>x+"팀").join(", ")||"-")),el("span","",r.score+"/"+r.total));c.append(t,el("div","s",r.subject||"(제목 없음)"),el("div","b",String(r.body||"").replace(/\n{2,}/g,"\n")));cs.append(c)});S.append(cs)}
+  S.append(el("div","ft","※ 이름 없이 조 번호와 메일 내용만 수집했으며, 사례는 8가지 기준 중 "+BEST+"개 이상 통과한 메일 중 점수가 높은 순으로 발췌했습니다. 점검은 사전에 정한 기준에 따른 자체 점검이며, 표현이 다른 좋은 문장은 반영되지 않을 수 있습니다."));
+}
+$("#rptbtn").onclick=()=>{buildReport();$("#rpt").hidden=false;$("#rpt").scrollTop=0};
+$("#rptclose").onclick=()=>{$("#rpt").hidden=true};
+$("#rptprint").onclick=()=>{const t=document.title;document.title="리마인드메일실습_결과리포트"+(who?"_"+who+"강사":"");window.print();setTimeout(()=>{document.title=t},800)};
+tick();setInterval(tick,5000);
 </script>
 </body>
 </html>
