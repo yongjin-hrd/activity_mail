@@ -180,7 +180,7 @@ details.model .in{padding:0 14px 14px}
 let ENDPOINT = "https://script.google.com/macros/s/AKfycbwnvmsA6OdUyOh77JCoatk2BRw_VRqyHIWnl7aXFNHKaf-iEQQh3CkJpF7dsBywyZD_PQ/exec";
 try{ const q=new URLSearchParams(location.search).get("ep"); if(q) ENDPOINT=q; }catch(e){}
 // 반(강사) 구분: 링크의 ?c=코드 로 정해집니다. 예) index.html?c=yj
-const CLASSES = {yj:"이용진", jy:"이주연", jn:"김지나", os:"최오성", jh:"이정훈"};
+const CLASSES = {yj:"이용진", jy:"이주연", jn:"김지나", os:"최오성", jh:"이정훈", te:"김태은"};
 let CLS = ""; try{ CLS=(new URLSearchParams(location.search).get("c")||"").toLowerCase(); }catch(e){}
 if(!CLASSES[CLS]) CLS="";
 
@@ -203,8 +203,8 @@ const ROUNDS=[
  id:1, kind:"새로 쓰기", short:"리마인드 메일", when:"15:20",
  from:"박민수 책임 매니저", fromTeam:"운영지원팀", to:"", toLabel:"", cc:"박민수 책임 매니저",
  inboxSubject:"[요청] 2027 사업계획 취합 리마인드 메일 발송",
- preview:"리마인드 메일 발송 요청드리려구요. 지난주에 제가 A~E팀에게 내년도 사업계획을 회신해달라고했는데, D팀과 E팀이 아직 미제출 상태이네요.",
- intro:"김현대 매니저님,\n리마인드 메일 발송 요청드리려구요.\n\n지난주에 제가 A~E팀에게 내년도 사업계획을 회신해달라고했는데,\nD팀과 E팀이 아직 미제출 상태이네요.\n제출은 기존대로 제게 해주시면 된다고 해주시고, 핵심만 간결하게 써주세요.\n\n제출 기한은 1월 13일(수) 오후 3시까지입니다.\n\n박민수 드림",
+ preview:"지난주에 제가 A~E팀에게 내년도 사업계획을 회신해달라고 했는데, D팀과 E팀에게는 아직 회신을 못 받았네요.",
+ intro:"김현대 매니저님,\n\n지난주에 제가 A~E팀에게 내년도 사업계획을 회신해달라고 했는데,\nD팀과 E팀에게는 아직 회신을 못 받았네요.\n1월 13일(수) 오후 3시까지 꼭 보내달라고... 아직 안 보낸 팀들에게 리마인드 메일 좀 보내줄래요?\n\n자료는 기존처럼 제게 보내도록 안내해주시면 됩니다.\n\n오늘도 고생 많았어요!\n박민수 드림",
  draft:{subject:"",body:""},
  model:{to:["D","E"],subject:"[회신요청] 사업계획서 제출 리마인드",body:
 "안녕하세요. 운영지원팀 김현대 매니저입니다.\n앞서 요청드린 2027년 사업계획 취합과 관련하여, 아직 제출 전이신 것으로 확인되어 다시 한번 제출을 요청드립니다.\n\n제출 안내\n1. 제출 내용 : 2027년 팀별 사업계획서\n2. 제출 기한 : 1/13(수)까지\n3. 제출 방법 : 기존과 동일하게 박민수 책임 매니저에게 회신\n\n기한 내 제출이 어려우신 경우 미리 말씀해 주시면 감사하겠습니다.\n감사합니다.\n\n운영지원팀 김현대 매니저 드림"},
