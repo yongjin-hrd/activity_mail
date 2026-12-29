@@ -24,6 +24,7 @@ header h1{font-size:18px;margin:0;flex:1;min-width:200px;font-weight:600}
 .seg button{border:0;background:transparent;color:#cfe0f3;padding:7px 14px;border-radius:8px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed="true"]{background:#fff;color:#16324f}
 .zoom{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);margin-right:4px}.zoom .hbtn{padding:6px 12px;min-width:36px;font-weight:700}#zv{min-width:44px;text-align:center;font-weight:700;color:var(--ink)}
+.rstwrap{position:relative;display:inline-block}.rstpop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:210px;text-align:center}.rstpop[hidden]{display:none}.rstpop .q{font-weight:700;font-size:14px;margin-bottom:12px;white-space:nowrap}.rstpop .a{display:flex;gap:8px}.rstpop .btn{flex:1;margin:0;padding:9px 0;border-radius:8px;border:1px solid var(--line);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}.rstpop .yes{background:#C0392B;color:#fff;border-color:#C0392B}.rstpop .no{background:var(--card);color:var(--ink)}
 .hbtn.red{background:#c0392b;color:#fff;border-color:#c0392b;font-weight:700}
 .hbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
 .state{font-size:13px;color:var(--sub)}
@@ -120,18 +121,13 @@ h2{font-size:16px;margin:0 0 10px}
     <span class="state" id="state"></span>
   <span class="zoom" aria-label="화면 배율"><button class="hbtn" id="zm" title="작게" aria-label="작게">−</button><span id="zv">100%</span><button class="hbtn" id="zp" title="크게" aria-label="크게">+</button></span>
   <button class="hbtn" id="rptbtn">결과 리포트</button>
-  <button class="hbtn red" id="rstbtn">초기화</button>
+  <span class="rstwrap"><button class="hbtn red" id="rstbtn" aria-haspopup="dialog">초기화</button>
+    <div class="rstpop" id="rstp" role="dialog" aria-label="초기화 확인" hidden>
+      <div class="q">초기화 하시겠습니까?</div>
+      <div class="a"><button class="btn yes" id="rstgo">예</button><button class="btn no" id="rstno">아니오</button></div>
+    </div></span>
 </header>
 <main>
-  <section class="panel" id="rstp" hidden>
-    <h2>제출 초기화</h2>
-    <p class="how" id="rsttxt" style="margin:0 0 12px"></p>
-    <div class="cfg" style="grid-template-columns:auto auto 1fr;gap:8px">
-      <button class="btn" id="rstgo" style="background:#c0392b;grid-column:auto">지금까지 제출 초기화</button>
-      <button class="btn" id="rstno" style="background:var(--soft,#e3e8ef);color:inherit;grid-column:auto">취소</button>
-    </div>
-  </section>
-
   <section class="panel" id="cfgp" hidden>
     <h2>연결 설정</h2>
     <div class="cfg">
@@ -279,9 +275,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBig()});
 let ZM=100;try{const z=+localStorage.getItem("zoom");if(z>=60&&z<=200)ZM=z}catch(e){}
 function setZ(v){ZM=Math.max(60,Math.min(200,v));document.querySelector("main").style.zoom=ZM/100;$("#zv").textContent=ZM+"%";try{localStorage.setItem("zoom",ZM)}catch(e){}}
 $("#zm").onclick=()=>setZ(ZM-10);$("#zp").onclick=()=>setZ(ZM+10);$("#zv").ondblclick=()=>setZ(100);setZ(ZM);
-$("#rstbtn").onclick=()=>{const p=$("#rstp");p.hidden=!p.hidden;$("#cfgp").hidden=true;
-  $("#rsttxt").textContent=cfg.ep?"우리 반의 제출을 모두 보관 시트로 옮기고 화면을 0부터 다시 시작합니다. 데이터는 지워지지 않고 구글 시트의 보관 탭에 남아요. (실습 시작 전, 테스트 제출을 치울 때 쓰세요)":"연습용 가상 데이터를 비웁니다. 새로고침하면 다시 나타나요."};
+$("#rstbtn").onclick=e=>{e.stopPropagation();const p=$("#rstp");p.hidden=!p.hidden};
 $("#rstno").onclick=()=>{$("#rstp").hidden=true};
+document.addEventListener("click",e=>{if(!e.target.closest(".rstwrap"))$("#rstp").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#rstp").hidden=true});
 $("#rstgo").onclick=async()=>{
   const st=$("#state");$("#rstp").hidden=true;
   if(!cfg.ep){setSince(Date.now()+1);await tick();return}
