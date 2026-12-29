@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>전화 롤플레잉 역할 카드</title>
+<style>
+:root{--bg:#F6F7F9;--card:#fff;--ink:#262626;--sub:#5B6472;--line:#DDE1E8;--brand:#012F87;--soft:#E9EEF8;--ok:#12843A;--warn:#C2410C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'HD현대체 Medium','Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:22px 18px calc(40px + env(safe-area-inset-bottom));border-top:5px solid var(--c,var(--brand))}
+.tag{display:inline-block;background:var(--c,var(--brand));color:#fff;border-radius:999px;padding:5px 15px;font-weight:700;font-size:15px}
+h1{font-size:26px;line-height:1.35;margin:12px 0 4px;letter-spacing:-.3px}
+.secret{margin:0 0 18px;color:var(--sub);font-size:15px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 6px;color:var(--c,var(--brand))}
+p{margin:0 0 10px}p:last-child{margin:0}
+.goal{background:var(--soft);border-color:transparent;font-weight:700}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}dt{color:var(--sub)}dd{margin:0;font-weight:700}
+label{display:block;font-weight:700;font-size:15px;color:var(--c,var(--brand));margin-bottom:6px}
+textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;color:inherit;background:#fff;resize:vertical}
+.q{padding:12px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0;padding-top:4px}
+.q div{display:flex;gap:8px;margin-top:8px}
+.q button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--sub);font:inherit;font-size:16px;font-weight:700}
+.q button[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--ok)}
+.q button.no[aria-pressed=true]{background:var(--warn)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #7FA3FF;outline-offset:2px}
+.small{font-size:14px;color:var(--sub)}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+/* 전화 롤플레잉 역할 카드. 입력한 내용은 휴대폰 화면에만 남고 어디에도 전송되지 않습니다. */
+const MEMO=(t,p)=>`<section><label for="memo">${t}</label><textarea id="memo" placeholder="${p}"></textarea><p class="small">적은 내용은 내 휴대폰에만 보여요.</p></section>`;
+const R={
+ // 전화를 받는 사람
+ a7:{c:"#012F87",tag:"전화를 받는 사람",h:"운영지원팀<br>김현대 매니저",body:`
+  <section><h2>지금 상황</h2>
+   <p>옆자리 김성실 선임매니저님은 팀장님과 긴급회의에 들어가셨습니다. 회의가 언제 끝날지는 모릅니다.</p>
+   <p>그때 김성실 선임매니저님 자리의 전화가 울립니다. 벨이 두 번, 세 번… 내가 당겨 받습니다.</p></section>
+  <section class="goal"><h2>나의 목표</h2>
+   <p>선임매니저님께 필요한 내용을 정확히 전달하고, 전화를 건 분도 만족시켜 주세요!</p></section>
+  ${MEMO("통화 메모","선임매니저님께 전할 내용을 적어 보세요.")}`},
+ // 전화를 거는 사람
+ k3:{c:"#006B60",tag:"전화를 거는 사람",h:"사업관리실<br>나지원 책임매니저",body:`
+  <section><h2>지금 상황</h2>
+   <p>운영지원팀 김성실 선임매니저와는 함께 일할 때가 많습니다. 오늘 오전까지 중요한 자료를 받기로 했는데 아무 소식이 없습니다.</p>
+   <p>그 자료가 있어야 사장님께 드릴 보고서를 만들 수 있습니다. 마음이 급해져 김성실 선임매니저에게 전화를 겁니다.</p></section>
+  <section class="goal"><h2>나의 목표</h2>
+   <p>지금 바로 김성실 선임매니저와 통화해서 약속한 자료를 받아 내세요!</p></section>
+  <section><h2>이렇게 말해 보세요</h2><ul>
+   <li>“김성실 선임매니저 자리 아닌가요?”</li>
+   <li>“급한 일이에요. 지금 바로 바꿔 주세요.”</li>
+   <li>“그럼 저는 언제쯤 받을 수 있나요?”</li></ul></section>
+  <section><h2>상대가 물어보면 알려 주세요</h2><dl>
+   <dt>필요한 자료</dt><dd>협력사 계약 현황</dd>
+   <dt>필요한 이유</dt><dd>오늘 오후 2시 사장님 보고</dd>
+   <dt>내 연락처</dt><dd>내선 2580</dd></dl>
+   <p class="small" style="margin-top:10px">묻기 전에는 먼저 말하지 마세요.</p></section>`},
+ // 관찰자
+ w5:{c:"#415568",tag:"관찰자",h:"두 사람의 통화를<br>듣고 기록해 주세요",body:`
+  <section><h2>지금 상황</h2>
+   <p>운영지원팀 김현대 매니저가 자리를 비운 김성실 선임매니저의 전화를 당겨 받습니다. 전화를 건 사람은 사업관리실 나지원 책임매니저이고, 무척 급합니다.</p>
+   <p>통화가 끝날 때까지 말하지 않고, 김현대 매니저의 응대를 관찰합니다.</p></section>
+  <section id="qs"><h2>관찰 일지</h2></section>
+  <section><h2>메모가 맞는지 확인하세요</h2><dl>
+   <dt>건 사람</dt><dd>사업관리실 나지원 책임매니저</dd>
+   <dt>필요한 자료</dt><dd>협력사 계약 현황</dd>
+   <dt>필요한 이유</dt><dd>오늘 오후 2시 사장님 보고</dd>
+   <dt>연락처</dt><dd>내선 2580</dd></dl></section>
+  ${MEMO("기억에 남는 한마디","좋았던 말, 아쉬웠던 말을 그대로 적어 보세요.")}`}
+};
+const QS=["전화를 받을 때 소속과 이름을 정확히 밝혔나요?","메모를 정확한 사실에 근거해 작성했나요?","급하다는 말에 알맞게 응대했나요?","추가로 센스 있게 취한 조치가 있나요?"];
+const m=document.getElementById("m"), k=(new URLSearchParams(location.search).get("r")||"").toLowerCase();
+const r=Object.hasOwn(R,k)?R[k]:null;
+if(!r) m.innerHTML=`<h1>강사 화면의 QR로<br>들어와 주세요</h1><p class="secret">내 역할에 맞는 QR을 다시 찍어 주세요.</p>`;
+else{
+ m.style.setProperty("--c",r.c); document.title=r.tag+" · 전화 롤플레잉";
+ m.innerHTML=`<span class="tag">${r.tag}</span><h1>${r.h}</h1><p class="secret">이 화면은 나만 봅니다. 조원에게도 비밀!</p>${r.body}`;
+ const box=document.getElementById("qs");
+ if(box) QS.forEach((q,i)=>{const d=document.createElement("div");d.className="q";d.innerHTML=`${i+1}. ${q}<div><button type="button" aria-pressed="false">잘했어요</button><button type="button" class="no" aria-pressed="false">아쉬워요</button></div>`;
+  const b=d.querySelectorAll("button");b.forEach(x=>x.onclick=()=>{const on=x.getAttribute("aria-pressed")!=="true";b.forEach(y=>y.setAttribute("aria-pressed","false"));x.setAttribute("aria-pressed",String(on))});box.append(d)});
+ const t=document.getElementById("memo"),key="call-memo-"+k;
+ if(t){try{t.value=sessionStorage.getItem(key)||""}catch(e){} t.oninput=()=>{try{sessionStorage.setItem(key,t.value)}catch(e){}}}
+}
+</script>
+</body>
+</html>
